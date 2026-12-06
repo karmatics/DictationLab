@@ -1,7 +1,7 @@
 {
   "name": "DictationLab",
-  "version": "1.0.0",
-  "description": "Generation 2 Speech Lattice & Policy Engine Studio",
+  "version": "2.0.0",
+  "description": "Generation 2 Dictation App, Floating SVG Overlays, Living Specification & Resizable Harness",
   "type": "luno-web-app",
   "entrypoint": {
     "file": "DictationLab.js",
@@ -9,18 +9,54 @@
     "method": "run"
   },
   "main": [
+    "js/DictationVoiceEditor.js",
+    "js/DictationLabDocs.js",
+    "js/DictationSpecDocs.js",
+    "js/DictationHarnessComponent.js",
     "DictationLab.js"
   ],
   "library": [
     "DomBasics.js",
     "UITools.js",
+    "DocumentReader.js",
+    "SidePanel.js",
+    "SupabaseCommentsAdapter.js",
+    "CadPlanDataRegistry.js",
+    "CadPlanItemNotes.js",
+    "CadPlanDocumentEditor.js",
+    "CadPlanAardvark.js",
     "DictationLattice.js",
+    "LatticeOverlaySvg.js",
     "LatticeSurface.js",
     "DictationPolicy.js",
     "DictationEngineAdapter.js",
     "DictationWidget.js"
   ],
   "styles": [],
+  "visibilitySets": {
+    "handoff": [
+      "js/DictationSpecDocs.js",
+      "js/DictationVoiceEditor.js",
+      "DictationLab.js",
+      "luno.json"
+    ],
+    "app": [
+      "js/DictationVoiceEditor.js",
+      "DictationLab.js",
+      "index.html",
+      "luno.json"
+    ],
+    "full": [
+      "js/DictationVoiceEditor.js",
+      "js/DictationHarnessComponent.js",
+      "js/DictationSpecDocs.js",
+      "js/DictationLabDocs.js",
+      "DictationLab.js",
+      "docs.html",
+      "index.html",
+      "luno.json"
+    ]
+  },
   "processedCountSinceCheckpoint": 0,
   "lastCheckpointTime": "2026-11-08T03:37:10.732Z",
   "pendingCheckpointDescription": "Clean working tree"
