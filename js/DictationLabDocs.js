@@ -29,11 +29,11 @@ class DictationLabDocs {
           style: { background: '#050811', border: '1px solid #1e293b', borderRadius: '6px', padding: '10px', fontSize: '11px', lineHeight: '1.55', color: '#cbd5e1' }
         }, [
           h('strong', { style: { color: '#facc15', display: 'block', marginBottom: '4px' } }, 'Voice & Mouse Cheatsheet'),
-          h('div', {}, '• Post-hoc literal: say "comma literal" / "period literal" to revert the last command.'),
+          h('div', {}, '• Post-hoc literal/literally: say "comma literally" / "period literal" to revert the last command (bare "literal" in prose is never swallowed).'),
+          h('div', {}, '• Delete N words: say "delete five words" / "delete 4" (standalone or mid-breath) + "undo" or "literally" to revert.'),
+          h('div', {}, '• Hover + voice edit: hover word + "edit <words> done", or "edit comma/period done" to punctuate after the word, or "cancel".'),
           h('div', {}, '• Wheel / Shift+Click range: point near start or end + roll wheel (Shift+Wheel or 🎡 Wheel) to adjust dashed SVG boundaries.'),
-          h('div', {}, '• Hover + Shift / Punct: hover any word + tap Shift (case) or type . , ? ! ; :'),
-          h('div', {}, '• Voice edit: hover/select range + "fix <words> done" (or "cancel").'),
-          h('div', {}, '• Mid-doc insert: click a space joint between words and type directly.')
+          h('div', {}, '• Mid-doc insert: click a space joint between words and type/paste without moving your mic write head.')
         ]);
         const cards = roadmap.map(r => h('div', {
           style: {
@@ -65,14 +65,14 @@ class DictationLabDocs {
         ]);
 
         body.replaceChildren(
-          mkTest('1. Post-Hoc "literal" Revert', 'Ingests "hello comma literal world" and "done period literal" to confirm commands undo cleanly.', () => {
+          mkTest('1. Post-Hoc "literal" / "literally" Revert', 'Ingests "hello comma literally world" and "a literal translation" to verify commands revert while ordinary prose keeps "literal".', () => {
             if (!lab?.lattice) return;
             lab.lattice.reset();
             const p = 't' + Date.now();
-            lab.lattice.ingest(`${p}:0`, 'hello comma literal world', { final: true });
-            lab.lattice.ingest(`${p}:1`, 'done period literal', { final: true });
+            lab.lattice.ingest(`${p}:0`, 'hello comma literally world', { final: true });
+            lab.lattice.ingest(`${p}:1`, 'a literal translation', { final: true });
           }),
-          mkTest('2. Edit Comma Deduplication', 'Replaces "hello" (with trailing comma) with "hi comma" to verify output is "Hello" -> "Hi, world" (single comma, never ",,").', () => {
+          mkTest('2. Edit Comma Deduplication', 'Replaces "hello" (with trailing comma) with "hi comma" to verify output is "Hi, world" (single comma, never ",,").', () => {
             if (!lab?.lattice) return;
             lab.lattice.reset();
             const p = 'c' + Date.now();
@@ -109,6 +109,19 @@ class DictationLabDocs {
               lines: 3
             });
             lab.surface._syncPasteDock();
+          }),
+          mkTest('6. Simulated Whisper Second Opinion', 'Ingests unpunctuated "i saw you too at the concert tonight" and runs applySecondOpinion("I saw U2 at the concert tonight.") — click underlined "you too" to pick U2 ✦.', () => {
+            if (!lab?.lattice) return;
+            lab.lattice.reset();
+            const p = 'w' + Date.now();
+            const sp = lab.lattice.ingest(`${p}:0`, 'i saw you too at the concert tonight', { final: true });
+            if (sp && typeof lab.lattice.applySecondOpinion === 'function') {
+              lab.lattice.applySecondOpinion({
+                spanIds: [sp.id],
+                text: 'I saw U2 at the concert tonight.',
+                authority: 'punct-and-suggest'
+              });
+            }
           })
         );
       };
@@ -120,13 +133,15 @@ class DictationLabDocs {
         className: 'ls-btn',
         style: { fontSize: '10.5px', padding: '3px 8px', color: '#00f2fe', borderColor: '#00f2fe55' },
         onclick: () => {
-          const md = [
-            '# DictationLab — Active Specification & 8-Step Roadmap',
-            '',
-            ...roadmap.map(r => `- **Step ${r.step} [${r.status.toUpperCase()}] — ${r.title}:** ${r.desc}`),
-            '',
-            'Key Files: DictationLab/DictationLab.js, DictationLab/js/DictationVoiceEditor.js, Library/DictationLattice.js, Library/DictationPolicy.js, Library/LatticeSurface.js, Library/LatticeOverlaySvg.js, Library/DictationEngineAdapter.js'
-          ].join('\n');
+          const md = typeof DictationHarnessComponent !== 'undefined' && DictationHarnessComponent.buildFreshThreadHandoff
+            ? DictationHarnessComponent.buildFreshThreadHandoff()
+            : [
+                '# DictationLab — Active Specification',
+                '',
+                ...roadmap.map(r => `- **Step ${r.step} [${r.status.toUpperCase()}] — ${r.title}:** ${r.desc}`),
+                '',
+                'Key Files: Library/DictationLattice.js, Library/DictationPolicy.js, Library/DictationVoiceEditor.js, Library/DictationEngineAdapter.js, Library/LatticeSurface.js, Library/LatticeOverlaySvg.js, Library/DictationComposer.js, DictationLab/DictationLab.js, DictationLab/js/DictationSpecDocs.js'
+              ].join('\n');
           navigator.clipboard?.writeText(md).then(() => {
             copyCtxBtn.textContent = '✓ Copied!';
             setTimeout(() => { copyCtxBtn.textContent = '📋 Copy Context'; }, 1600);

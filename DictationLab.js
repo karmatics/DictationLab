@@ -33,10 +33,20 @@ class DictationLab {
       this.listenBtn = btn('Start Listening', () => this.toggleListen(), 'pri');
       this.cancelEditBtn = btn('✕ Cancel Edit', () => {
         if (this.voiceEditor) this.voiceEditor.cancelEdit('Cancelled');
+        this.surface?.focus?.();
       });
       this.cancelEditBtn.style.display = 'none';
       this.cancelEditBtn.style.borderColor = '#f59e0b';
       this.cancelEditBtn.style.color = '#fbbf24';
+
+      this.rawModeBtn = btn('📝 Plain Text', () => {
+        if (!this.surface) return;
+        if (!this.surface.isRawEditing && this.adapter?.isListening) {
+          this.toggleListen();
+        }
+        this.surface.toggleRawEdit();
+      });
+      this.rawModeBtn.title = 'Swap between Lattice mode and a plain old <textarea> (Ctrl+E or double-click)';
 
       const dragInit = (() => { try { return localStorage.getItem('dictation_drag_move') === '1'; } catch (e) { return false; } })();
       this.dragBtn = btn(dragInit ? '✂️ Drag: On' : '✂️ Drag', () => {
@@ -44,6 +54,7 @@ class DictationLab {
         this.dragBtn.textContent = next ? '✂️ Drag: On' : '✂️ Drag';
         this.dragBtn.style.borderColor = next ? '#c084fc' : '';
         this.dragBtn.style.color = next ? '#d2a8ff' : '';
+        this.surface?.focus?.();
       });
       if (dragInit) { this.dragBtn.style.borderColor = '#c084fc'; this.dragBtn.style.color = '#d2a8ff'; }
 
@@ -52,6 +63,7 @@ class DictationLab {
         this.wheelBtn.textContent = next ? '🎡 Wheel: On' : '🎡 Wheel';
         this.wheelBtn.style.borderColor = next ? '#facc15' : '';
         this.wheelBtn.style.color = next ? '#facc15' : '';
+        this.surface?.focus?.();
       });
 
       const hudInit = (() => { try { return localStorage.getItem('dictation_hud_mode_v1') || 'svg-flyover'; } catch (e) { return 'svg-flyover'; } })();
@@ -59,6 +71,7 @@ class DictationLab {
         const cur = this.surface.getHudMode();
         const next = this.surface.setHudMode(cur === 'svg-flyover' ? 'dock' : 'svg-flyover');
         this.hudBtn.textContent = next === 'svg-flyover' ? '🛸 SVG HUD' : '▬ Bottom Dock';
+        this.surface?.focus?.();
       });
 
       this.vocabBtn = btn('🗣️ Vocab', () => this.openVocabDialog());
@@ -73,8 +86,9 @@ class DictationLab {
       const bar = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', padding: '8px 12px', background: '#161e2b', borderBottom: '1px solid #232d3f', flexWrap: 'wrap' } },
         this.listenBtn,
         this.cancelEditBtn,
-        btn('Demo: U2', () => this.playDemo('u2')),
-        btn('Demo: commands', () => this.playDemo('commands')),
+        this.rawModeBtn,
+        btn('Demo: U2', () => { this.playDemo('u2'); this.surface?.focus?.(); }),
+        btn('Demo: commands', () => { this.playDemo('commands'); this.surface?.focus?.(); }),
         this.status,
         this.vocabBtn,
         this.hudBtn,
@@ -94,11 +108,13 @@ class DictationLab {
           this.cancelDemo();
           if (this.voiceEditor) this.voiceEditor.cancelEdit();
           if (this.surface) {
+            if (this.surface.isRawEditing) this.surface.exitRawEdit();
             this.surface.pasteBuffer = [];
             this.surface._syncPasteDock();
             this.surface.setSoftRange(null);
           }
           this.lattice.reset();
+          this.surface?.focus?.();
         })
       );
       const stage = h('div', { style: { flex: '1', minHeight: '0', minWidth: '0' } });
@@ -109,6 +125,13 @@ class DictationLab {
       env.container.appendChild(this.root);
 
       this.surface = new LatticeSurface(stage, this.lattice, this.policy, {
+        captureUnfocusedTyping: true,
+        onEditKey: (e) => (this.voiceEditor && this.voiceEditor.isEditing ? this.voiceEditor.handleEditKey(e) : false),
+        onRawModeChange: (isRaw) => {
+          this.rawModeBtn.textContent = isRaw ? '✨ Lattice Mode' : '📝 Plain Text';
+          this.rawModeBtn.style.borderColor = isRaw ? '#c084fc' : '';
+          this.rawModeBtn.style.color = isRaw ? '#d2a8ff' : '';
+        },
         onCancelEdit: () => {
           if (this.voiceEditor && this.voiceEditor.isEditing) {
             this.voiceEditor.cancelEdit('Cancelled');
@@ -133,7 +156,7 @@ class DictationLab {
         ? new DictationVoiceEditor(this.lattice, this.policy, this.surface, {
             onStateChange: (ev) => {
               this.cancelEditBtn.style.display = this.voiceEditor.isEditing ? 'inline-flex' : 'none';
-              if (ev.mode === 'editing') this.status.textContent = `✏️ Voice Editing "${ev.target?.word}" — say "done", "cancel", or "literal"`;
+              if (ev.mode === 'editing') this.status.textContent = `✏️ Editing "${ev.target?.word}" — speak + "done", or type + Enter`;
               else if (ev.mode === 'committed') this.status.textContent = `✓ Edited: "${ev.detail || 'deleted'}"`;
               else if (ev.mode === 'cancelled') this.status.textContent = '✕ Voice edit cancelled';
               else if (ev.mode === 'undo') this.status.textContent = ev.ok ? '↶ Undid last action' : 'Nothing to undo';
@@ -143,6 +166,10 @@ class DictationLab {
 
       this.adapter = new DictationEngineAdapter(this.lattice, {
         onStatus: t => { if (!this.voiceEditor?.isEditing) this.status.textContent = t; },
+        onStateChange: (on) => {
+          this.surface?.setListening?.(on);
+          this.listenBtn.textContent = on ? 'Stop Listening' : 'Start Listening';
+        },
         onTranscript: this.voiceEditor ? (info) => this.voiceEditor.handleTranscript(info) : null,
         onAfterBatch: (ev, liveTxt) => {
           if (!this.voiceEditor?.isEditing) this.surface?.setFlyoverInterim?.(liveTxt);
@@ -151,6 +178,7 @@ class DictationLab {
 
       this._statTimer = setInterval(() => this.updateStats(), 700);
       this.updateStats();
+      this.surface.focus();
       return this;
     }
   toggleListen() {
@@ -160,9 +188,16 @@ class DictationLab {
         }
         this.adapter.stop();
         this.listenBtn.textContent = 'Start Listening';
-      } else if (this.adapter.start()) {
-        this.listenBtn.textContent = 'Stop Listening';
+      } else {
+        if (this.surface?.isRawEditing) this.surface.exitRawEdit();
+        if (this.voiceEditor && typeof this.voiceEditor.clearConsumedKeys === 'function') {
+          this.voiceEditor.clearConsumedKeys();
+        }
+        if (this.adapter.start()) {
+          this.listenBtn.textContent = 'Stop Listening';
+        }
       }
+      this.surface?.focus?.();
     }
   updateStats() {
     const s = this.lattice.stats();

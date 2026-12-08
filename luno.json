@@ -9,7 +9,6 @@
     "method": "run"
   },
   "main": [
-    "js/DictationVoiceEditor.js",
     "js/DictationLabDocs.js",
     "js/DictationSpecDocs.js",
     "js/DictationHarnessComponent.js",
@@ -30,24 +29,22 @@
     "LatticeSurface.js",
     "DictationPolicy.js",
     "DictationEngineAdapter.js",
+    "DictationVoiceEditor.js",
     "DictationWidget.js"
   ],
   "styles": [],
   "visibilitySets": {
     "handoff": [
       "js/DictationSpecDocs.js",
-      "js/DictationVoiceEditor.js",
       "DictationLab.js",
       "luno.json"
     ],
     "app": [
-      "js/DictationVoiceEditor.js",
       "DictationLab.js",
       "index.html",
       "luno.json"
     ],
     "full": [
-      "js/DictationVoiceEditor.js",
       "js/DictationHarnessComponent.js",
       "js/DictationSpecDocs.js",
       "js/DictationLabDocs.js",

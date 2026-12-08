@@ -74,27 +74,28 @@ class DictationArchDoc {
   }
 
   static p_arch_1() {
-    return [
-      "**Which App Are We Working In?** All Generation 2 dictation development lives in **`DictationLab/`** paired with shared **`Library/`** modules. You do **not** need `HomeSetup` in context for dictation threads.",
-      "`Luno/` hosts its own prompt composer (`Library/DictationComposer.js`), which also consumes the shared `Library/` engine (`DictationLattice`, `DictationPolicy`, `DictationEngineAdapter`, `LatticeSurface`, `LatticeOverlaySvg`). Improvements made in those shared `Library/` classes benefit both `DictationLab` and `Luno` immediately. `DictationExperiment/` is an older quarantined sandbox."
-    ];
-  }
+      return [
+        "**Which App Are We Working In?** All Generation 2 dictation code lives in shared **`Library/`** modules consumed identically by **`DictationLab/`**, **`Luno/`** (Write Prompt via `Luno/app/OutboxPromptBox.js` → `Library/DictationComposer.js`), and **`AardvarkExtension/vendor/dictation/`**. You do **not** need `HomeSetup` in context for dictation threads.",
+        "`Library/DictationVoiceEditor.js` is now the single authoritative voice-edit & command engine shared by both `DictationLab` and `Luno`'s `DictationComposer` (registered in both `Luno/luno.json` and `DictationLab/luno.json`). `Library/DictationDocs.js` is the authoritative 26-section master spec; `DictationExperiment/` is an older quarantined sandbox."
+      ];
+    }
 
   static sidebar_file_map() {
-    return [
-      "Generation 2 Dictation File Map:\n" +
-      "• DictationLab/DictationLab.js — Dual-mode shell (clean app mode vs. DocumentReader Living Spec mode).\n" +
-      "• DictationLab/js/DictationVoiceEditor.js — Clean voice-edit state machine ('fix/edit ... done', 'cancel', 'literal' backtrack, 'keep at end', 'scratch that').\n" +
-      "• DictationLab/js/DictationHarnessComponent.js — Resizable test harness + inline settings panel for DocumentReader.\n" +
-      "• DictationLab/js/DictationSpecDocs.js — This Living Specification & fresh-thread handoff ledger.\n" +
-      "• Library/DictationLattice.js — Event-sourced lattice model, LCS diffing, spliceTokenRange, setPlainWord, undo/redo, stutter dedup.\n" +
-      "• Library/DictationPolicy.js — Display transform: forward & post-hoc 'literal', ignoreOccurrence, localStorage rules, joint punct/cap.\n" +
-      "• Library/LatticeSurface.js — Text projection, keyboard shielding, joint typing, Smart Paste Buffer, lsWordReveal, auto-dialog guard.\n" +
-      "• Library/LatticeOverlaySvg.js — Body-rooted SVG overlay: hover brackets, diamond joint marker, rounded Bezier multi-line hulls, SVG Flyover HUD + Bezier ribbons, flashSpan ripple.\n" +
-      "• Library/DictationEngineAdapter.js — Single-owner Web Speech wrapper + runtime 'cancel' / 'literal' edit safety net."
-    ];
-  }
-
+      return [
+        "Authoritative Generation 2 Dictation File Map (Exact Workspace Paths for Fast Recon):\n" +
+        "• Library/DictationLattice.js — Pure event-sourced lattice model, LCS diffing, spliceTokenRange, splitSpanAt (preserves choices/styles/timing), monotonic perfStart/perfEnd, commandWindows, and Whisper applySecondOpinion() reconciliation engine.\n" +
+        "• Library/DictationPolicy.js — Display transform: forward & post-hoc 'literal'/'literally' (never swallows bare 'literal' in normal prose), spelling decoder, auto-learned rules, joint punct/cap, and buildWhisperPromptHint().\n" +
+        "• Library/DictationVoiceEditor.js — Single shared voice-edit & command engine for BOTH Luno & DictationLab ('edit/fix ... done', anchor-splicing, 'edit comma/period done' joint punctuation, pure-model standalone + mid-breath 'delete N words', 'cancel' rescue, 'literal'/'literally' revert, try/finally unstuck guarantees, command window stamping).\n" +
+        "• Library/DictationEngineAdapter.js — Single-owner Web Speech wrapper, session reconciliation, speech timing marks, and runtime cancel/literal safety net.\n" +
+        "• Library/LatticeSurface.js — Text projection, Two-Cursors decoupling on typing/adding/paste, snappy word-only choice popover (auto-close on click), Plain Text <textarea> toggle, Smart Paste Buffer, and getExportTextAsync() flush-before-copy hook.\n" +
+        "• Library/LatticeOverlaySvg.js — Body-rooted SVG overlay: hover brackets, rounded multi-line hulls + draggable endcaps, reflow-free ~50ms silk SVG Flyover HUD with one-time hint & 1-click ✓ Apply, Luxury Silk Commit Morph, and Halo/Delete bursts.\n" +
+        "• Library/DictationComposer.js — Luno Write Prompt host (mounted by Luno/app/OutboxPromptBox.js) + DictationSettings, DictationAnchorMatcher, DictationControlDialog, and DictationSnapshotter.\n" +
+        "• Library/DictationTimelineDrawer.js — Karaoke playback scrubber + WebVTT / SRT / Timed JSON export.\n" +
+        "• Library/DictationDocs.js — 26-section master specification (do NOT load HomeSetup).\n" +
+        "• DictationLab/DictationLab.js, DictationLab/luno.json, Luno/luno.json — App shells & boot manifests loading Library/DictationVoiceEditor.js.\n" +
+        "• AardvarkExtension/vendor/dictation/ — Synced mirror of the 6 core Library/ modules for the Chrome extension."
+      ];
+    }
   static p_arch_2() {
     return [
       "**Lean Prompt Loading (`visibilitySets`):** `DictationLab/luno.json` defines a `\"handoff\"` visibility set containing only `DictationLab` and its core spec, keeping token footprint small when starting fresh threads."
@@ -133,12 +134,9 @@ class DictationDoneDoc {
 
   static sidebar_done_list() {
       return [
-        "COMPLETED (Baseline + Iterations 1–13):\n" +
-        "• [DONE] Cross-Tab Extension Vocabulary Sync & Timeline Playback / Caption Export Drawer: AardvarkExtension syncs learned replacement rules in real time across all websites and Chrome profiles via chrome.storage.sync; Library/DictationTimelineDrawer.js provides a dark-glass playback scrubber (0.75×–2×), live karaoke document highlight, optional page <video> sync, and 1-click WebVTT / SRT / Timed JSON downloads (wired in both AardvarkInlineDictation and DictationComposer).\n" +
-        "• [DONE] Display Choice Trimming & Touch Bottom-Sheet Ergonomics: DictationLattice.choiceCoreBounds trims swallowed common neighbours from choice underlines/chips/rules; touch viewports use 44px bottom sheets and 480ms long-press write-head placement.\n" +
-        "• [DONE] Per-Word Timestamps, Revision Timing Inheritance & WebVTT / SRT / JSON Export: Speech marks + optional mediaClock, Timing Rule 1 inheritance, cold-aging timing preservation, and Timing Rule 4 rule/spell interval merging.\n" +
-        "• [DONE] Hands-Free Spelling Mode (NATO + Homophones + 'capital'), Voice Teach Mode & Persistent Source-Aware Rules with Auto-Learn and Reject-Once Popover.\n" +
-        "• [DONE] Hands-Free Reversible Voice Commands ('select <phrase>', 'bold/italicize/capitalize that', 'delete N words', 'undo', 'redo' + post-hoc 'literal'), Draggable SVG Hull Endcaps & Fuzzy Punctuation Pill, Zero-Lost-Speech Cancel Rescue, Luxury Silk Commit Morph, True Content-Diff Transitions & Aardvark Chrome Extension Inline Field Takeover (v1.1.1)."
+        "COMPLETED (Baseline + Iterations 1–14):\n" +
+        "• [DONE — Iteration 14] Unified Library/DictationVoiceEditor.js + Two-Cursors Hardening + Snappy UI + Hybrid Whisper Slow-Path Hooks: Promoted DictationVoiceEditor to Library/ and wired both Luno's DictationComposer (registered in Luno/luno.json) and DictationLab onto one engine; fixed stuck edit sessions (try/finally teardown, _consumedKeys, discardOwnInterim, bare 'cancel', Escape/Enter/typing in Luno, 500ms MutationObserver detach grace); fixed pure-model standalone + mid-breath 'delete N words' (digits, words, homophones); added hover + 'edit comma/period done' joint punctuation; fixed 'literal'/'literally' so bare 'literal' is never swallowed in normal prose; strictly decoupled mid-doc typing/adding/paste from writeAfter and preserved choices/styles in splitSpanAt; streamlined word-alternatives popover to instant-close word chips; removed per-frame reflow in LatticeOverlaySvg (~50ms silk pop-in, one-time hint, 1-click ✓ Apply); added Whisper hooks (perfStart/perfEnd, recordCommandWindow, applySecondOpinion 3-position authority dial, buildWhisperPromptHint, getExportTextAsync) and synced AardvarkExtension/vendor/dictation/.\n" +
+        "• [DONE — Iterations 1–13b] Real <textarea> Plain Text mode (Ctrl+E / double-click), unified Word+Space SVG box, Cross-Tab Extension Vocabulary Sync, DictationTimelineDrawer (0.75×–2× playback + WebVTT/SRT/JSON), choiceCoreBounds trimming, touch bottom sheets + 480ms long-press write-head, per-word timestamps & revision inheritance, NATO/homophone spelling mode, voice teach & auto-learn rules, draggable SVG hull endcaps + fuzzy punctuation pill, Zero-Lost-Speech cancel rescue, Luxury Silk Commit Morph, and Aardvark Chrome Extension Inline Field Takeover."
       ];
     }
 }
@@ -176,15 +174,17 @@ class DictationRoadmapDoc {
   static sidebar_remaining() {
       return [
         "REMAINING STEPS (Iterative Forward Plan):\n" +
-        "• Iteration 14 — WebMIDI Controller Hooks & Native DictationComposer Voice-Editor Unification (Immediate Next): Add Library/DictationMidiController.js for hardware MIDI knob/pad control (scrub softRange, undo/redo, cycle alternatives, commit/cancel voice edit) and unify DictationComposer._handleTranscript with DictationVoiceEditor's full command + rescue suite.\n" +
-        "• Iteration 15 — Audio Capture & Forced Alignment Research (v2 measured timestamps via optional MediaRecorder alongside Web Speech)."
+        "• Iteration 15 — Local Whisper Slow-Path Bridge (Library/DictationWhisperBridge.js) (Immediate Next): Add AudioWorklet 16kHz mono PCM capture streaming over ws://localhost:9090 to a local whisper.cpp / WhisperLive (+ Silero VAD) daemon, calling lattice.applySecondOpinion({ t0, t1, text, authority }) and policy.buildWhisperPromptHint(lattice), plus wire the 3-Position Authority Dial (Punctuation Only / Punctuation + Suggestions / Full Polish) into DictationControlDialog and Flush-Before-Copy into Copy actions.\n" +
+        "• Iteration 16 — WebMIDI Controller Hooks (Library/DictationMidiController.js): Hardware MIDI knob/pad control (scrub softRange, undo/redo, cycle alternatives, commit/cancel voice edit).\n" +
+        "• Iteration 17 — Audio Capture & Forced Alignment Research (v2 measured timestamps via optional MediaRecorder alongside Web Speech)."
       ];
     }
+
   static p_road_2() {
-    return [
-      "**Instructions for an Incoming LLM Thread:** Load `DictationLab` (`core`/`handoff` visibility set) + `Library` dictation modules (`DictationLattice`, `DictationPolicy`, `LatticeSurface`, `LatticeOverlaySvg`, `DictationEngineAdapter`). Do NOT ask for `HomeSetup`. Read Chapter 2 first so you don't re-implement completed features, then execute the next item in Chapter 3 using surgical `<script data-file=\"...\" data-method=\"...\" data-action=\"patch\">` containers and update Chapters 2 & 3 in the same response."
-    ];
-  }
+      return [
+        "**Fast-Recon Instructions for an Incoming LLM Thread:** Do **NOT** load `HomeSetup` or scan the whole repo. Request only these exact files (via `luno-request` if not already bundled): `Library/DictationLattice.js`, `Library/DictationPolicy.js`, `Library/DictationVoiceEditor.js`, `Library/DictationEngineAdapter.js`, `Library/LatticeSurface.js`, `Library/LatticeOverlaySvg.js`, `Library/DictationComposer.js`, plus `DictationLab/DictationLab.js` & `DictationLab/js/DictationSpecDocs.js`. Check `Luno/luno.json` and `DictationLab/luno.json` when adding new `Library/` files, and sync `AardvarkExtension/vendor/dictation/` after verified `Library/` edits. Read Chapter 2 first so you never rebuild completed work, then execute the next item in Chapter 3 using surgical patches and update Chapters 2 & 3 in the same pass."
+      ];
+    }
 }
 
 class DictationSpecSummaries {
