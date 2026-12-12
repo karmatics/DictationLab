@@ -133,12 +133,15 @@ class DictationDoneDoc {
   }
 
   static sidebar_done_list() {
-      return [
-        "COMPLETED (Baseline + Iterations 1–14):\n" +
-        "• [DONE — Iteration 14] Unified Library/DictationVoiceEditor.js + Two-Cursors Hardening + Snappy UI + Hybrid Whisper Slow-Path Hooks: Promoted DictationVoiceEditor to Library/ and wired both Luno's DictationComposer (registered in Luno/luno.json) and DictationLab onto one engine; fixed stuck edit sessions (try/finally teardown, _consumedKeys, discardOwnInterim, bare 'cancel', Escape/Enter/typing in Luno, 500ms MutationObserver detach grace); fixed pure-model standalone + mid-breath 'delete N words' (digits, words, homophones); added hover + 'edit comma/period done' joint punctuation; fixed 'literal'/'literally' so bare 'literal' is never swallowed in normal prose; strictly decoupled mid-doc typing/adding/paste from writeAfter and preserved choices/styles in splitSpanAt; streamlined word-alternatives popover to instant-close word chips; removed per-frame reflow in LatticeOverlaySvg (~50ms silk pop-in, one-time hint, 1-click ✓ Apply); added Whisper hooks (perfStart/perfEnd, recordCommandWindow, applySecondOpinion 3-position authority dial, buildWhisperPromptHint, getExportTextAsync) and synced AardvarkExtension/vendor/dictation/.\n" +
-        "• [DONE — Iterations 1–13b] Real <textarea> Plain Text mode (Ctrl+E / double-click), unified Word+Space SVG box, Cross-Tab Extension Vocabulary Sync, DictationTimelineDrawer (0.75×–2× playback + WebVTT/SRT/JSON), choiceCoreBounds trimming, touch bottom sheets + 480ms long-press write-head, per-word timestamps & revision inheritance, NATO/homophone spelling mode, voice teach & auto-learn rules, draggable SVG hull endcaps + fuzzy punctuation pill, Zero-Lost-Speech cancel rescue, Luxury Silk Commit Morph, and Aardvark Chrome Extension Inline Field Takeover."
-      ];
-    }
+          return [
+            "COMPLETED (Baseline + Iterations 1–17):\n" +
+            "• [DONE — Iteration 17] Zero-Twitch Live Speech, Uniform .ls-flux Band, Trusted-Types Safety & Quora/AI-Studio Extension v2.2.0: Restricted Library/LatticeSurface.js _playWordReflow() (canFlip) strictly to explicit user edits (never during live speech ingest/reconcile/finalize or timer ticks), added _cancelWordReflow() before doc-relative measurement, applied background-color directly to .ls-doc .ls-flux for identical word/space highlight height, and removed innerHTML from copy countdown buttons for AI Studio Trusted-Types compliance. Upgraded LunoExtension to v2.2.0: pre-loaded TargetTether.js in manifest.json & background.js, added Shadow-DOM composedPath in DictationFieldBadge.js, locked AardvarkInlineDictation ResizeObserver while listening so auto-growing textareas don't bounce the overlay, added compact Quora .doc top-docking + Rich-Caret Mode (📥 Insert + saved Range restoration so photos/links in Quora Answers stay intact), added extractQuoraFeed() in SiteBridge.js, and recorded Quora's .doc > .section > .span > .content blueprint in Luno/docs/teleport/sites/quora-dom-architecture.html.\n" +
+            "• [DONE — Iteration 16] 3-State WYSIWYG Hover + Circular Space Halo, Always Auto-Scroll, Shadow-DOM/AI-Studio Scraper & Luno Multi-Tab COOP Relay.\n" +
+            "• [DONE — Iteration 15] Spoken-Punctuation Backspace, Two-Layer SVG, FLIP Word Reflow & Unified LunoExtension.\n" +
+            "• [DONE — Iteration 14b] Everyday Editing, Cursor Polish, Multi-Word Choice Outlines, Delayed Literal & Copy/Clear History.\n" +
+            "• [DONE — Iterations 1–14] Unified Library/DictationVoiceEditor.js, Plain Text <textarea> mode (Ctrl+E), Cross-Tab Vocab Sync, DictationTimelineDrawer, NATO spelling, draggable SVG hull endcaps, Luxury Silk Commit Morph, and Aardvark Inline Field Takeover."
+          ];
+        }
 }
 
 class DictationRoadmapDoc {
@@ -172,14 +175,14 @@ class DictationRoadmapDoc {
   }
 
   static sidebar_remaining() {
-      return [
-        "REMAINING STEPS (Iterative Forward Plan):\n" +
-        "• Iteration 15 — Local Whisper Slow-Path Bridge (Library/DictationWhisperBridge.js) (Immediate Next): Add AudioWorklet 16kHz mono PCM capture streaming over ws://localhost:9090 to a local whisper.cpp / WhisperLive (+ Silero VAD) daemon, calling lattice.applySecondOpinion({ t0, t1, text, authority }) and policy.buildWhisperPromptHint(lattice), plus wire the 3-Position Authority Dial (Punctuation Only / Punctuation + Suggestions / Full Polish) into DictationControlDialog and Flush-Before-Copy into Copy actions.\n" +
-        "• Iteration 16 — WebMIDI Controller Hooks (Library/DictationMidiController.js): Hardware MIDI knob/pad control (scrub softRange, undo/redo, cycle alternatives, commit/cancel voice edit).\n" +
-        "• Iteration 17 — Audio Capture & Forced Alignment Research (v2 measured timestamps via optional MediaRecorder alongside Web Speech)."
-      ];
-    }
-
+        return [
+          "REMAINING STEPS (Next Session):\n" +
+          "• Step 1 — Field-Test Extension Dictation & Quora Answer Writing: Reload LunoExtension after the Rich-Caret update and test dictating into Quora comments, Quora Answer modals (with inserted photos/links via 📥 Insert), and Google AI Studio.\n" +
+          "• Step 2 — Quora Answer Modal & Photo-Toolbar Tuning: Open a live Quora Answer modal and scrape [role=\"dialog\"] via luno.ext('extractQuoraFeed') / 'tree' to refine Answer submit/toolbar hooks and verify paste/insert fidelity in Quora's .doc > .section editor.\n" +
+          "• Step 3 — LunoServer 1-Click Stage/Clean API: Add POST /api/extension/stage & /api/extension/clean in Luno/core/LunoServer.js calling LunoExtension/scripts/stage.js + add buttons in Luno UI.\n" +
+          "• Later — Local Whisper Slow-Path Bridge (Library/DictationWhisperBridge.js) & WebMIDI hooks."
+        ];
+      }
   static p_road_2() {
       return [
         "**Fast-Recon Instructions for an Incoming LLM Thread:** Do **NOT** load `HomeSetup` or scan the whole repo. Request only these exact files (via `luno-request` if not already bundled): `Library/DictationLattice.js`, `Library/DictationPolicy.js`, `Library/DictationVoiceEditor.js`, `Library/DictationEngineAdapter.js`, `Library/LatticeSurface.js`, `Library/LatticeOverlaySvg.js`, `Library/DictationComposer.js`, plus `DictationLab/DictationLab.js` & `DictationLab/js/DictationSpecDocs.js`. Check `Luno/luno.json` and `DictationLab/luno.json` when adding new `Library/` files, and sync `AardvarkExtension/vendor/dictation/` after verified `Library/` edits. Read Chapter 2 first so you never rebuild completed work, then execute the next item in Chapter 3 using surgical patches and update Chapters 2 & 3 in the same pass."
@@ -188,31 +191,41 @@ class DictationRoadmapDoc {
 }
 
 class DictationSpecSummaries {
-  static getAll() {
-    return {
-      overview: {
-        title: '0. Philosophy & Live Harness',
-        tldr: 'Two-cursor dictation philosophy, zero-jitter SVG overlays, and embedded resizable live test harness with inline settings.',
-        whatsNext: 'Chapter 1 maps DictationLab vs. Library vs. Luno files.'
-      },
-      architecture: {
-        title: '1. Project Boundaries & Files',
-        tldr: 'Clarifies DictationLab (standalone), Library (shared engine), and Luno (DictationComposer host) so fresh threads load minimal context.',
-        whatsNext: 'Chapter 2 lists everything already implemented (baseline done).'
-      },
-      completed: {
-        title: '2. Already Implemented (DONE)',
-        tldr: 'Complete inventory of finished work: post-hoc literal, voice-edit cancel/backtrack, joint typing, SVG Flyover HUD, word wipe-in, smart paste buffer, and auto-dialog guard.',
-        whatsNext: 'Chapter 3 defines the remaining open roadmap and fresh-thread instructions.'
-      },
-      roadmap: {
-        title: '3. Remaining Roadmap & Handoff',
-        tldr: 'Remaining steps A–E: Luno DictationComposer sync, draggable SVG hull handles, spoken command registry, word timing/WebVTT, and Chrome extension.',
-        whatsNext: 'Use Export MD or Copy Fresh-Thread Handoff to seed your next thread.'
-      }
-    };
-  }
 
+  static getAll() {
+      return {
+        overview: {
+          title: '0. Philosophy & Live Harness',
+          tldr: 'Two-cursor dictation philosophy, zero-jitter SVG overlays, and embedded resizable live test harness with inline settings.',
+          whatsNext: 'Chapter 1 maps DictationLab vs. Library vs. Luno files.'
+        },
+        architecture: {
+          title: '1. Project Boundaries & Files',
+          tldr: 'Clarifies DictationLab (standalone), Library (shared engine), and Luno (DictationComposer host) so fresh threads load minimal context.',
+          whatsNext: 'Chapter 2 lists everything already implemented (baseline done).'
+        },
+        completed: {
+          title: '2. Already Implemented (DONE)',
+          tldr: 'Complete inventory of finished work: post-hoc literal, voice-edit cancel/backtrack, joint typing, SVG Flyover HUD, word wipe-in, smart paste buffer, and auto-dialog guard.',
+          whatsNext: 'Chapter 3 defines the remaining open roadmap; Chapters 4–5 capture the detailed keyboard audit and unified LunoExtension plan.'
+        },
+        roadmap: {
+          title: '3. Remaining Roadmap & Handoff',
+          tldr: 'Forward priorities: Dictation keyboard/literal/CSS fixes (Ch. 4), unified LunoExtension + 1-click stage/clean builder (Ch. 5), Whisper slow-path, and WebMIDI.',
+          whatsNext: 'Read Chapters 4 and 5 for exact function maps and lean thread loading sets.'
+        },
+        keyboard: {
+          title: '4. Keyboard, Cursor & Policy Audit',
+          tldr: 'Function-level audit of LatticeSurface._handleKey, _getWriteHeadTargetWord, _pick, DictationPolicy.apply ("period literal comma"), and DictationLab CSS parity.',
+          whatsNext: 'Load keyboard-fix visibility set in a fresh thread to execute cleanly.'
+        },
+        extension: {
+          title: '5. LunoExtension & Stage/Clean Plan',
+          tldr: 'Verified master-file map across AardvarkExtension, QuoraToysExtension, Library, QuoraToys, Luno/teleport, and BookmarkletWorkshop + 1-click Luno stage/clean design.',
+          whatsNext: 'Create LunoProjects/LunoExtension/ and wire /api/extension/stage & /api/extension/clean.'
+        }
+      };
+    }
   static get(id) { return this.getAll()[id] || null; }
 
   static toMarkdown() {

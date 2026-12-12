@@ -11,6 +11,7 @@
   "main": [
     "js/DictationLabDocs.js",
     "js/DictationSpecDocs.js",
+    "js/DictationReconDocs.js",
     "js/DictationHarnessComponent.js",
     "DictationLab.js"
   ],
@@ -36,6 +37,12 @@
   "visibilitySets": {
     "handoff": [
       "js/DictationSpecDocs.js",
+      "js/DictationReconDocs.js",
+      "DictationLab.js",
+      "luno.json"
+    ],
+    "keyboard-fix": [
+      "js/DictationReconDocs.js",
       "DictationLab.js",
       "luno.json"
     ],
@@ -47,6 +54,7 @@
     "full": [
       "js/DictationHarnessComponent.js",
       "js/DictationSpecDocs.js",
+      "js/DictationReconDocs.js",
       "js/DictationLabDocs.js",
       "DictationLab.js",
       "docs.html",
